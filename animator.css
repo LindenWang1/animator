@@ -1,0 +1,632 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: drawing select + code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+/* Drawing library bar above the code panel. */
+.library-bar {
+  flex-shrink: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 9px 14px;
+  background:
+    linear-gradient(180deg, #22224a 0%, #1a1a3e 100%);
+  border-bottom: 1px solid #3a3a5e;
+  box-shadow: inset 0 1px 0 rgba(232, 216, 176, 0.06);
+}
+.library-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 100%;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8aca;
+}
+.library-count { flex-shrink: 0; }
+.library-sep { opacity: 0.55; }
+.library-current {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #e8d8b0;
+  text-transform: none;
+  letter-spacing: 0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+}
+.drawing-select {
+  flex: 1 1 12rem;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #0d0d1a;
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  cursor: pointer;
+}
+.drawing-select:hover {
+  border-color: #6a6aaa;
+}
+.drawing-select:focus {
+  border-color: #8a8aca;
+  outline: 1px solid #8a8aca;
+  outline-offset: 1px;
+}
+.library-dup {
+  flex-shrink: 0;
+}
+
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Parse / evaluation errors overlaid on the canvas area. */
+.output {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  /* Sit above the control panel so errors stay readable. */
+  bottom: 108px;
+  z-index: 5;
+  margin: 0;
+  padding: 12px 14px;
+  max-height: 40%;
+  overflow: auto;
+  border: 1px solid #6a3a3a;
+  border-radius: 4px;
+  background: rgba(40, 12, 16, 0.92);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #ffb4b4;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* ── Control panel (shape + speed sliders, playback) ─────────────────────── */
+
+.controls {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #3a3a5e;
+  border-radius: 6px;
+  background: rgba(15, 15, 30, 0.92);
+  backdrop-filter: blur(4px);
+}
+
+.playback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.slider-label {
+  flex: 0 0 48px;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.slider-row input[type="range"] {
+  flex: 1;
+  min-width: 0;
+  accent-color: #8a8aca;
+  cursor: pointer;
+}
+
+.slider-value {
+  flex: 0 0 40px;
+  text-align: right;
+  color: #e8d8b0;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+/* ── Mode bar (Free Draw / Feast Path) ───────────────────────────────────── */
+
+.mode-bar {
+  flex-shrink: 0;
+  display: flex;
+  gap: 6px;
+  padding: 8px 14px 0;
+  background: #0f0f1e;
+}
+.mode-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px 4px 0 0;
+  background: #1a1a3e;
+  color: #8a8aca;
+  font-family: 'Georgia', serif;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.mode-btn:hover { color: #e8d8b0; background: #22224a; }
+.mode-btn-active {
+  background: #2a2a4a;
+  color: #e8d8b0;
+  border-bottom-color: #2a2a4a;
+}
+
+/* ── Feast Path challenge panel + target overlays ───────────────────────── */
+
+/* Right gutter for the panel. cqw/cqh use the content box, so the flex-centered
+   .canvas square shrinks into the clear area left of the panel. Abspos
+   .feast-targets must be recentered to that same content-box mid-point (see
+   below) — otherwise hearts stay under the panel while the drawing shifts. */
+.canvas-area:has(.feast-panel) {
+  --feast-gutter: min(336px, 46%);
+  padding-right: var(--feast-gutter);
+}
+
+.feast-panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 8;
+  width: min(300px, calc(var(--feast-gutter, 336px) - 24px));
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 140px);
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid #6a5430;
+  border-radius: 10px;
+  background:
+    linear-gradient(165deg, rgba(48, 32, 14, 0.97) 0%, rgba(16, 12, 8, 0.95) 100%);
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(240, 208, 144, 0.1);
+  color: #e8d8b0;
+  outline: none;
+}
+.feast-panel:focus-visible {
+  border-color: #c4a060;
+  box-shadow:
+    0 0 0 2px rgba(196, 160, 96, 0.45),
+    0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.feast-title {
+  font-family: 'Georgia', serif;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+  color: #f0d090;
+  margin-bottom: 8px;
+}
+.feast-blurb {
+  font-size: 12px;
+  line-height: 1.5;
+  color: #b8a888;
+  margin-bottom: 8px;
+}
+.feast-timing {
+  font-size: 11px;
+  line-height: 1.4;
+  color: #d4b070;
+  margin-bottom: 10px;
+  padding: 6px 8px;
+  border-left: 3px solid #c4a060;
+  background: rgba(60, 40, 12, 0.35);
+}
+
+.feast-chef-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.feast-chef-label {
+  flex-shrink: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8a7a5a;
+}
+.feast-chef {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #4a3a2a;
+  border-radius: 4px;
+  background: rgba(20, 14, 8, 0.7);
+  color: #b8a888;
+  font-size: 12px;
+  cursor: pointer;
+}
+.feast-chef:hover { border-color: #8a6a3a; color: #f0d090; }
+.feast-chef:focus-visible {
+  outline: 2px solid #c4a060;
+  outline-offset: 1px;
+}
+.feast-chef-active {
+  border-color: #c4a060;
+  background: rgba(80, 50, 16, 0.55);
+  color: #f5e0a8;
+}
+
+.feast-levels {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  max-height: 12rem;
+  overflow: auto;
+  padding-right: 2px;
+}
+.feast-level {
+  text-align: left;
+  padding: 7px 10px;
+  border: 1px solid #4a3a2a;
+  border-radius: 5px;
+  background: rgba(20, 14, 8, 0.7);
+  color: #d4c5a0;
+  font-size: 12px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+.feast-level:hover { border-color: #8a6a3a; color: #f0d090; }
+.feast-level:focus-visible {
+  outline: 2px solid #c4a060;
+  outline-offset: 1px;
+}
+.feast-level-active {
+  border-color: #c4a060;
+  background: rgba(80, 50, 16, 0.55);
+  color: #f5e0a8;
+}
+.feast-diff-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.feast-diff-label {
+  flex-shrink: 0;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #8a7a5a;
+}
+.feast-diff {
+  flex: 1;
+  min-width: 0;
+  padding: 5px 6px;
+  border: 1px solid #4a3a2a;
+  border-radius: 4px;
+  background: #120e08;
+  color: #e8d8b0;
+  font-size: 12px;
+  cursor: pointer;
+}
+.feast-diff:focus-visible {
+  outline: 2px solid #c4a060;
+  outline-offset: 1px;
+}
+.feast-check {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #c4a060;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #7a5424 0%, #4a3010 100%);
+  color: #f5e0a8;
+  font-family: 'Georgia', serif;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+.feast-check:hover { filter: brightness(1.08); }
+.feast-check:focus-visible {
+  outline: 2px solid #f0d090;
+  outline-offset: 2px;
+}
+
+.feast-compare {
+  margin-top: 8px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  border: 1px dashed #5a4a2a;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: #d4b070;
+  background: rgba(24, 16, 8, 0.55);
+}
+
+/* Targets share the canvas square so % maps to world −500…500. */
+.feast-targets {
+  position: absolute;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  pointer-events: none;
+}
+/* Abspos % is relative to the padding box (full canvas-area). With a right
+   gutter, the content-box center — where the flex .canvas sits — is at
+   (100% − gutter) / 2. Match that so hearts align with the drawing and clear
+   the panel. */
+.canvas-area:has(.feast-panel) .feast-targets {
+  left: calc((100% - var(--feast-gutter)) / 2);
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+.feast-disk {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(232, 216, 176, 0.55);
+  box-sizing: border-box;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+/* Heart: circle + diagonal hatch (shape + pattern, not color alone). */
+.feast-heart {
+  border-radius: 50%;
+  border-style: dashed;
+  background: rgba(213, 94, 0, 0.22);
+  border-color: rgba(213, 94, 0, 0.7);
+}
+.feast-heart .feast-disk-pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 3px,
+      rgba(240, 208, 144, 0.28) 3px 5px
+    );
+  pointer-events: none;
+}
+/* Turkey: rounded square + X hatch — distinct silhouette from hearts. */
+.feast-turkey {
+  border-radius: 22%;
+  border-style: solid;
+  background: rgba(0, 114, 178, 0.22);
+  border-color: rgba(86, 180, 233, 0.75);
+}
+.feast-turkey .feast-disk-pattern {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      45deg,
+      transparent 46%,
+      rgba(232, 216, 176, 0.55) 46% 54%,
+      transparent 54%
+    ),
+    linear-gradient(
+      -45deg,
+      transparent 46%,
+      rgba(232, 216, 176, 0.55) 46% 54%,
+      transparent 54%
+    );
+  pointer-events: none;
+}
+.feast-disk-label {
+  position: relative;
+  z-index: 1;
+  font-size: clamp(10px, 2.2cqmin, 18px);
+  line-height: 1;
+  color: #f5e8c0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+  user-select: none;
+}
+
+.feast-grade {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.feast-grade-pass {
+  border: 1px solid #3a6a3a;
+  background: rgba(12, 40, 18, 0.85);
+  color: #b8e0b0;
+}
+.feast-grade-fail {
+  border: 1px solid #6a4a2a;
+  background: rgba(40, 24, 8, 0.85);
+  color: #e8c090;
+}
+.feast-apples {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+.feast-grade-msg {
+  word-break: break-word;
+}
+
+/* Leave room for the feast panel when the reveal button shows. */
+.app.code-hidden .feast-panel { top: 48px; }
