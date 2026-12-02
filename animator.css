@@ -524,6 +524,10 @@ html, body { width: 100%; height: 100%; overflow: hidden; }
   outline: 2px solid #c4a060;
   outline-offset: 1px;
 }
+/* Reset Progress sits last in the panel, set apart from the level actions. */
+.feast-reset-progress {
+  margin-top: 12px;
+}
 
 /* Opt-in progressive Hints — secondary to Check; closed until clicked. */
 .feast-hints-wrap {
