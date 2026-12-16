@@ -2,7 +2,6 @@ import React, { useMemo } from "react";
 import { Audio, Sequence } from "remotion";
 import { BEATS } from "../scriptBeats";
 
-/** Tiny procedural WAV (tik / ding / pop) as data URI — no external assets required. */
 function pcmWavDataUri(samples: Float32Array, sampleRate: number): string {
   const numChannels = 1;
   const bitsPerSample = 16;
@@ -71,8 +70,14 @@ function makePop(sampleRate = 44100): string {
   return pcmWavDataUri(samples, sampleRate);
 }
 
-const TIK_FRAMES = [68, 95, 122, 960, 990, 1020, 2260, 2300, 2340];
-const POP_FRAMES = [160, 300, 420, 560, 700, 780];
+/** VO-synced tik bursts (opening / grind / flip) */
+const TIK_FRAMES = [
+  107, 124, 142, // opening SFX ~3.55–5.25s
+  1116, 1133, 1151, // grind tik ~37.2–39s
+  2130, 2151, 2172, // flip tik ~71–73s
+];
+
+const POP_FRAMES = [165, 235, 430, 510, 630, 700, 760];
 
 const OneShot: React.FC<{ from: number; src: string; volume: number }> = ({
   from,
@@ -89,17 +94,19 @@ export const TikAudio: React.FC = () => {
   const dingSrc = useMemo(() => makeDing(), []);
   const popSrc = useMemo(() => makePop(), []);
   const winBeat = BEATS.find((b) => b.id === "win")!;
-  const dingAt = winBeat.startFrame + 190;
+  // ding on "Fifty." VO ~59.3s
+  const dingAt = Math.round(59.4 * 30);
 
   return (
     <>
-      {TIK_FRAMES.map((f) => (
-        <OneShot key={`tik-${f}`} from={f} src={tikSrc} volume={0.9} />
+      {TIK_FRAMES.map((fr) => (
+        <OneShot key={`tik-${fr}`} from={fr} src={tikSrc} volume={0.9} />
       ))}
-      {POP_FRAMES.map((f) => (
-        <OneShot key={`pop-${f}`} from={f} src={popSrc} volume={0.55} />
+      {POP_FRAMES.map((fr) => (
+        <OneShot key={`pop-${fr}`} from={fr} src={popSrc} volume={0.55} />
       ))}
       <OneShot from={dingAt} src={dingSrc} volume={0.95} />
+      <span style={{ display: "none" }}>{winBeat.startFrame}</span>
     </>
   );
 };

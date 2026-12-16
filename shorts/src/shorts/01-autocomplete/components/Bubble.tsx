@@ -11,12 +11,12 @@ type Props = {
   strike?: boolean;
   swapTo?: string;
   swapAt?: number;
-  /** slam = aggressive scale punch (Kev breakup) */
   slam?: boolean;
   morph?: boolean;
   subtitle?: string;
   maxWidth?: number;
   fontSize?: number;
+  shatterAt?: number;
 };
 
 export const AutocompleteBubble: React.FC<Props> = ({
@@ -33,24 +33,35 @@ export const AutocompleteBubble: React.FC<Props> = ({
   subtitle,
   maxWidth = 520,
   fontSize = 36,
+  shatterAt,
 }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
+  if (frame < appearAt) return null;
+  if (shatterAt != null && frame >= shatterAt + 12) return null;
+
   const local = Math.max(0, frame - appearAt);
   const pop = spring({
     frame: local,
     fps,
-    config: slam ? { damping: 8, stiffness: 220 } : { damping: 12, stiffness: 160 },
+    config: slam ? { damping: 8, stiffness: 240 } : { damping: 12, stiffness: 170 },
   });
   const slamScale = slam
-    ? interpolate(local, [0, 4, 10, 18], [0.2, 1.35, 0.92, 1], { extrapolateRight: "clamp" })
+    ? interpolate(local, [0, 3, 8, 16], [0.15, 1.4, 0.9, 1], { extrapolateRight: "clamp" })
     : 1;
+
+  let shatterScale = 1;
+  let shatterOpacity = 1;
+  if (shatterAt != null && frame >= shatterAt) {
+    const s = frame - shatterAt;
+    shatterScale = interpolate(s, [0, 12], [1, 1.6], { extrapolateRight: "clamp" });
+    shatterOpacity = interpolate(s, [0, 12], [1, 0], { extrapolateRight: "clamp" });
+  }
+
   const display = swapTo && frame >= swapAt ? swapTo : text;
   const blink = Math.floor(frame / 8) % 2 === 0;
   const swapped = Boolean(swapTo && frame >= swapAt);
-  const wobble = morph ? Math.sin(frame / 5) * 3 : 0;
-
-  if (frame < appearAt) return null;
+  const wobble = morph ? Math.sin(frame / 4) * 4 : 0;
 
   return (
     <div
@@ -58,7 +69,7 @@ export const AutocompleteBubble: React.FC<Props> = ({
         position: "absolute",
         left: x,
         top: y,
-        transform: `scale(${pop * slamScale}) translateY(${interpolate(pop, [0, 1], [24, 0])}px) rotate(${wobble}deg)`,
+        transform: `scale(${pop * slamScale * shatterScale}) translateY(${interpolate(pop, [0, 1], [28, 0])}px) rotate(${wobble}deg)`,
         background: swapped ? "#FFB4A8" : COLORS.bubble,
         color: COLORS.bubbleText,
         padding: "16px 28px",
@@ -67,11 +78,12 @@ export const AutocompleteBubble: React.FC<Props> = ({
         fontSize,
         fontWeight: 900,
         boxShadow: slam
-          ? "0 10px 0 #C44, 0 18px 40px rgba(0,0,0,0.45)"
-          : "0 8px 0 #2A9BB0, 0 16px 30px rgba(0,0,0,0.35)",
+          ? "0 10px 0 #C44, 0 18px 40px rgba(0,0,0,0.5)"
+          : `0 8px 0 #2A9BB0, 0 0 24px ${COLORS.bubble}66`,
         maxWidth,
         textAlign: "center",
-        textDecoration: strike && !swapTo ? "line-through" : undefined,
+        textDecoration: strike ? "line-through" : undefined,
+        opacity: shatterOpacity,
         zIndex: 20,
       }}
     >
@@ -86,14 +98,13 @@ export const AutocompleteBubble: React.FC<Props> = ({
             fontSize: Math.max(16, fontSize * 0.45),
             fontFamily: "Arial, sans-serif",
             fontWeight: 700,
-            opacity: 0.75,
+            opacity: 0.8,
             color: swapped ? COLORS.coral : "#0B1F2Aaa",
           }}
         >
           {subtitle}
         </div>
       )}
-      {/* caret tail */}
       <div
         style={{
           position: "absolute",
@@ -110,7 +121,6 @@ export const AutocompleteBubble: React.FC<Props> = ({
   );
 };
 
-/** Soft unfinished suggestions drifting in sky — town motif. */
 export const GhostSuggestions: React.FC<{ count?: number; baseY?: number }> = ({
   count = 5,
   baseY = 200,
@@ -120,8 +130,8 @@ export const GhostSuggestions: React.FC<{ count?: number; baseY?: number }> = ({
   return (
     <>
       {Array.from({ length: count }).map((_, i) => {
-        const x = 40 + ((i * 197 + frame * (0.6 + i * 0.15)) % 1000);
-        const y = baseY + Math.sin(frame / 18 + i) * 28 + (i % 3) * 50;
+        const x = 40 + ((i * 197 + frame * (0.85 + i * 0.12)) % 1000);
+        const y = baseY + Math.sin(frame / 16 + i) * 32 + (i % 3) * 48;
         return (
           <div
             key={i}
@@ -131,17 +141,18 @@ export const GhostSuggestions: React.FC<{ count?: number; baseY?: number }> = ({
               top: y,
               padding: "10px 18px",
               borderRadius: 20,
-              background: `${COLORS.bubble}44`,
-              border: `2px solid ${COLORS.bubble}88`,
-              color: `${COLORS.bubble}`,
+              background: `${COLORS.bubble}55`,
+              border: `2px solid ${COLORS.bubble}aa`,
+              color: COLORS.bubble,
               fontFamily: "Arial Black, sans-serif",
               fontSize: 26,
-              opacity: 0.55,
+              opacity: 0.65,
               whiteSpace: "nowrap",
+              boxShadow: `0 0 16px ${COLORS.bubble}44`,
             }}
           >
             {words[i % words.length]}
-            <span style={{ opacity: Math.floor(frame / 10 + i) % 2 }}>|</span>
+            <span style={{ opacity: Math.floor(frame / 9 + i) % 2 }}>|</span>
           </div>
         );
       })}
