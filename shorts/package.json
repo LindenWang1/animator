@@ -1,0 +1,26 @@
+{
+  "name": "promptvale-shorts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "YouTube Shorts pipeline for Promptvale (1080×1920 @ 30fps)",
+  "scripts": {
+    "start": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render Short01Autocomplete out/short-01-autocomplete.mp4",
+    "render:preview": "remotion render Short01Autocomplete out/short-01-autocomplete-preview.mp4 --concurrency=2",
+    "still": "remotion still Short01Autocomplete out/thumbnail.png --frame=15",
+    "stills": "node scripts/export-stills.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.286",
+    "@remotion/media-utils": "4.0.286",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.286"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "typescript": "5.6.3"
+  }
+}
